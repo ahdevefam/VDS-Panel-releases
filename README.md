@@ -45,8 +45,17 @@ sudo bash vdspanel-source-latest.run --domain example.com --mail admin@example.c
 | `--key <lisans-key>` | Lisans anahtarı (`XXXX-XXXX-XXXX-XXXX` format) | `--key ABCD-1234-EFGH-5678` |
 | `--force-cleanup` | Port çakışmasında sistem servislerini (nginx/apache) otomatik durdur | — |
 | `--skip-license-preflight` | Lisans doğrulamayı kurulum sırasında atla (kapalı ağlar için) | — |
+| `--update` | Mevcut kurulumu güncelle — **TÜM veri korunur** (projeler, DB, yedek, SSL) | — |
+| `--clean` | Sıfırdan kur — **TÜM veri silinir** (önce yedek al!) | — |
 | `--dir <yol>` | Kurulum klasörü (varsayılan: `/opt/vdspanel`) | `--dir /srv/panel` |
 | `--help`, `-h` | Yardımı göster | — |
+
+**Mevcut kurulum varsa:** Script otomatik tespit eder ve üç seçenek sunar:
+- `[U]` Update — kod güncellenir, veri korunur (önerilen)
+- `[C]` Clean — her şey silinir + taze kurulum (reset)
+- `[I]` İptal — kurulumu durdur
+
+Non-interactive modda `--update` veya `--clean` flag'i ile bu soru atlanır.
 
 **Not:** Her flag opsiyoneldir. Eksik olanlar interactive olarak sorulur — yani parçalı non-interactive de mümkün:
 
