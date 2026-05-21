@@ -77,11 +77,11 @@ Tüm flag'ler opsiyonel — eksik olanlar interaktif sorulur.
              ✓ VDS PANEL - KURULUM TAMAMLANDI
 ╚══════════════════════════════════════════════════════════╝
 
-  ▸ Panel Adresi  : https://vdspanel.vdspanel.com
+  ▸ Panel Adresi  : https://panel.example.com
   ▸ Yedek Erişim  : http://<SUNUCU_IP>:14002
 
-  ▸ Kullanıcı Adı : admin
-  ▸ Şifre         : 7Kp@A4w#qR9!xV2m
+  ▸ Kullanıcı Adı : username
+  ▸ Şifre         : password
 
   ▸ SSL           : ✓ Aktif (Let's Encrypt)
 
@@ -134,53 +134,17 @@ CLEAN onayı: **`evet`** veya **`EVET`** kabul (küçük harf de geçer).
 
 ---
 
-## 💻 Dev/Test Ortamı (lokal `.test` domain)
+## 🆕 Bu Sürümdeki Başlıca İyileştirmeler
 
-Lokal TLD'lerde Let's Encrypt çalışmaz — installer otomatik **lokal CA + wildcard cert** üretir. Browser "Connection is not private" uyarısı görmemek için CA cert'ini bir kez Windows Trust Store'a yükle:
+- **Installer UX** — temiz banner, tek satır progress bar, hızlı kurulum akışı
+- **Kurulum stabilitesi** — yarım kalan paket toparlama, daha sağlam CLEAN/UPDATE akışı
+- **Backend performans** — tek dosya derlenmiş binary, daha düşük bellek tüketimi, hızlanmış API yanıtları
+- **Veritabanı altyapısı** — yönetilen PostgreSQL cluster + DB Console iyileştirmeleri
+- **Sertifika yönetimi** — Let's Encrypt otomasyonu + lokal CA desteği iyileştirildi
+- **Frontend sadeleştirme** — gereksiz harici araçlar kaldırıldı, panel içi muadilleri kullanılıyor
+- **Genel güvenlik** — admin şifre üretimi, env dosyası güvenli yazımı, varsayılan reddetme nginx davranışı
 
-**Windows PowerShell (admin):**
-```powershell
-# 1) CA cert'i indir
-scp root@<SUNUCU_IP>:/etc/ssl/vdspanel/ca.crt .
-
-# 2) Trust Store'a yükle
-Import-Certificate -FilePath .\ca.crt -CertStoreLocation Cert:\LocalMachine\Root
-```
-
-Veya `ca.crt` dosyasına çift tık → **Install Certificate** → **Local Machine** → **Trusted Root CAs**.
-
-Bir kez yapıldıktan sonra **gelecek tüm CLEAN install'larda** tekrar import gerek yok — installer CA'yı korur.
-
----
-
-## 🆕 Bu Sürümdeki Başlıca İyileştirmeler (v1.0.137+)
-
-### Installer UX
-- 🎨 Truecolor (`#27AE60`) emerald banner — terminal teması override edemez
-- 📊 Tek satır TUI progress bar `███░░░ [%pct]`, sabit kolon hizalama
-- ⚡ `dpkg --configure -a` + orphan PHP-FPM pool temizliği (yarım kalan paket sorunu çözüldü)
-- 🔐 Random 16 char admin şifre garantili (4 büyük + 4 küçük + 4 rakam + 4 özel)
-- 🔑 `.env` shell-safe (single-quote, özel karakterler escape)
-- 🧹 CLEAN agresif: system DB hariç tüm DB, panel-managed user'lar, nginx conf.d
-- 🏷️ Subdomain auto-prefix `vdspanel.<base>` (dev TLD'de her zaman)
-- 📦 Lokal CA + wildcard `*.<base>` cert (dev trust chain)
-- 🗄️ CloudNativePG operator + `panel-pg` cluster (DEDICATED DB için)
-- 📍 Lokal Docker registry (`vds-registry`) + K3s mirror config
-- 🌐 nginx `default_server` flag (tanımsız host fallback panel'e)
-
-### Backend (Go solo cutover)
-- ✅ Statik **49 MB single binary** — Node.js/Prisma/runtime deps YOK
-- ✅ Migration runner multi-statement bypass (pgx fix)
-- ✅ Migration 0010: `Project.webServer`/`enableIonCube`/`qosClass` + `Allocation` tabloları + CNPG service
-- ✅ DB Console: prefix-match orphan detection, doğru port (5432/3306)
-- ✅ K8s endpoint paralel goroutine (1000ms → 270ms latency)
-- ✅ DEDICATED DB için `panel-pg-rw` CNPG service
-- ✅ Lokal CA varsa CA-signed leaf cert (browser trust chain)
-
-### Frontend
-- 🧹 phpMyAdmin + Adminer kaldırıldı (DB Console varyantı yeterli)
-- 🐳 Sistem container'ları UI'da gizli (`vds-registry`/`k8s_*`/`cnpg-*`)
-- 🌐 Vite dev proxy port güncel
+> Tam değişiklik listesi için [release notes](https://github.com/ahdevefam/VDS-Panel-releases/releases) sayfasına bakın.
 
 ---
 
@@ -195,41 +159,6 @@ Bir kez yapıldıktan sonra **gelecek tüm CLEAN install'larda** tekrar import g
 | **Portlar** | 80, 443, 14002 açık | + 25/465/587/993 (mail) |
 
 **Sunucu kuruluyken internet erişimi gerekli** — apt paketleri + Let's Encrypt + Docker image'ları için.
-
----
-
-## 🆘 Sorun Giderme
-
-### Lisans hatası
-
-```
-✗ Lisans geçersiz: Domain not authorized for this license
-```
-
-→ Lisans anahtarınız farklı bir domain'e bağlı. Doğru domain'i `--domain` ile verin veya destekten yeni lisans isteyin.
-
-### Tarayıcıda "Your connection is not private" (`.test` TLD)
-
-→ Lokal CA henüz Windows Trust Store'a yüklenmemiş. [Dev/Test Ortamı](#-devtest-ortamı-lokal-test-domain) bölümünü uygula.
-
-### Bir component'te `[uyarı]`
-
-→ `/var/log/vdspanel-install.log` dosyasını incele. Genellikle apt paket çakışması, repo erişim sorunu veya disk dolu hatası.
-
-### Panel açılıyor ama servis başlamadı
-
-```bash
-journalctl -u vdspanel-go -n 50
-cat /var/log/vdspanel-install.log
-```
-
-### Port çakışması (80/443)
-
-```bash
-sudo lsof -i :80 -i :443    # Çakışan servisi gör
-sudo systemctl stop <servis>  # Manuel durdur
-sudo bash vdspanel-latest.run --clean --yes    # Tekrar dene
-```
 
 ---
 
