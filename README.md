@@ -4,7 +4,7 @@ VDS Panel V2 için **public kurulum paketleri** (`.run` self-extracting installe
 
 **Tek komutluk kurulum** — sunucuda PostgreSQL · nginx · K3s · CloudNativePG · BIND9 · Postfix · Dovecot · PHP-FPM · MariaDB · Docker · fail2ban · Prometheus · Nexus · SonarQube otomatik kurulur. Self-hosted Netlify/Vercel/Plesk/cPanel alternatifi.
 
-Releases bu repo'ya **GitHub Actions ile otomatik publish** edilir — VDS-Panel-V2 main branch'ine her merge sonrası yeni `.run` artifact + changelog burada yayınlanır.
+Releases bu repo'ya **GitHub Actions ile otomatik publish** edilir — her yeni sürümde `.run` artifact + changelog burada yayınlanır.
 
 ---
 
@@ -134,17 +134,34 @@ CLEAN onayı: **`evet`** veya **`EVET`** kabul (küçük harf de geçer).
 
 ---
 
-## 🆕 Bu Sürümdeki Başlıca İyileştirmeler
+## 🌐 Nameserver & PTR (Reverse DNS) Ayarları
 
-- **Installer UX** — temiz banner, tek satır progress bar, hızlı kurulum akışı
-- **Kurulum stabilitesi** — yarım kalan paket toparlama, daha sağlam CLEAN/UPDATE akışı
-- **Backend performans** — tek dosya derlenmiş binary, daha düşük bellek tüketimi, hızlanmış API yanıtları
-- **Veritabanı altyapısı** — yönetilen PostgreSQL cluster + DB Console iyileştirmeleri
-- **Sertifika yönetimi** — Let's Encrypt otomasyonu + lokal CA desteği iyileştirildi
-- **Frontend sadeleştirme** — gereksiz harici araçlar kaldırıldı, panel içi muadilleri kullanılıyor
-- **Genel güvenlik** — admin şifre üretimi, env dosyası güvenli yazımı, varsayılan reddetme nginx davranışı
+Panel kendi DNS zone'unu **BIND9** ile yönetir. Domain'i panele bağlamak için domain registrar'ınızda ve sunucu sağlayıcınızın panelinde birkaç kayıt gerekir.
 
-> Tam değişiklik listesi için [release notes](https://github.com/ahdevefam/VDS-Panel-releases/releases) sayfasına bakın.
+### 1. Glue Record (Child Nameserver)
+
+Registrar'ınızın **"Child Nameservers / Glue Records"** bölümünde nameserver host'larını sunucu IP'sine işaretleyin:
+
+| Nameserver | IP Adresi |
+|---|---|
+| `ns1.<domain>` | `<SUNUCU_IP>` |
+| `ns2.<domain>` | `<SUNUCU_IP>` |
+
+Ardından domain'in **NS kayıtlarını** `ns1.<domain>` ve `ns2.<domain>` olarak ayarlayın. (Tek sunucuda ns1 = ns2 aynı IP olabilir.)
+
+### 2. PTR (Reverse DNS)
+
+Mail teslimatı (rDNS / FCrDNS) için sunucu sağlayıcınızın (VDS/VPS) kontrol panelinden IP → panel domain eşlemesi yapın:
+
+```
+<SUNUCU_IP>  →  <panel-domain>        (örn: 193.25.218.133 → vdspanel.example.com)
+```
+
+> ⚠️ PTR kaydı **IP'nin sahibi hosting sağlayıcıdan** ayarlanır (registrar'dan DEĞİL). Mail gönderiminde spam'e düşmemek için A kaydı ile PTR'ın **birbirini işaret etmesi** (forward-confirmed rDNS) şarttır.
+
+### 3. Panel içinden otomatik zone
+
+**Ayarlar → Ad Sunucuları** sekmesinden nameserver'ları düzenleyip BIND9 zone dosyasını (SOA + NS glue + A/MX/mail kayıtları) tek tıkla oluşturabilirsiniz. Panel size registrar'a girilecek glue kayıtlarını gösterir.
 
 ---
 
@@ -180,7 +197,7 @@ CLEAN onayı: **`evet`** veya **`EVET`** kabul (küçük harf de geçer).
 
 ## 📚 Destek
 
-- **Kaynak kod + docs:** https://github.com/ahdevefam/VDS-Panel-V2
+- **Web sitesi:** https://vdspanel.com
 - **Lisans satın al:** https://vdspanel.com/lisans
-- **Bug raporu:** [GitHub Issues](https://github.com/ahdevefam/VDS-Panel-V2/issues)
-- **Dokümantasyon:** Panel UI → Dokümantasyon sekmesi (kurulduktan sonra)
+- **Bug raporu / destek:** [GitHub Issues](https://github.com/ahdevefam/VDS-Panel-releases/issues)
+- **Dokümantasyon:** Panel UI → **Dokümantasyon** sekmesi (kurulumdan sonra erişilir)
