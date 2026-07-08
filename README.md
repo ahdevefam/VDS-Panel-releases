@@ -22,6 +22,8 @@ Sihirbaz şunları sorar:
 - Panel domain (örn: `vdspanel.com`)
 - Admin e-mail
 - Lisans anahtarı (`XXXX-XXXX-XXXX-XXXX`)
+- vpReseller portu (bayi paneli, boş = `15201`)
+- vpHosting portu (hosting paneli, boş = `15301`)
 - Mod seçimi (Hosting / Full / Custom)
 - Mevcut kurulum varsa: **Güncelle** / **Sıfırdan Kur (CLEAN)** / İptal
 
@@ -54,7 +56,23 @@ sudo bash vdspanel-latest.run \
 | `--yes` | Onay sorularını atla |
 | `--help` | Yardım |
 
+**Env değişkenleri (opsiyonel):** `RESELLER_PUBLIC_PORT=15201` / `HOSTING_PUBLIC_PORT=15301` — vpReseller/vpHosting panel portlarını değiştirmek için (`sudo RESELLER_PUBLIC_PORT=16201 bash vdspanel-latest.run ...`).
+
 Tüm flag'ler opsiyonel — eksik olanlar interaktif sorulur.
+
+---
+
+## 🖥️ Çok-Portlu Panel (vpAdmin / vpReseller / vpHosting)
+
+Tek kurulum, üç ayrı giriş kapısı:
+
+| Panel | Kim kullanır | Varsayılan adres |
+|---|---|---|
+| **vpAdmin** | Sunucu sahibi (operatör) | `https://vdspanel.<domain>` veya `:14002` |
+| **vpReseller** | Bayiler (WHMCS/WiseCP bayilik paketi dahil) | `http://<SUNUCU_IP>:15201` |
+| **vpHosting** | Hosting müşterileri (domain-bazlı giriş) | `http://<SUNUCU_IP>:15301` |
+
+Portlar kurulumda sorulur, firewall'da otomatik açılır ve `.env`'e yazılır. Bayiler alt-bayi açabilir, askıya alma üst bayiden müşterilere zincirleme (cascade) uygulanır.
 
 ---
 
@@ -69,6 +87,8 @@ Tüm flag'ler opsiyonel — eksik olanlar interaktif sorulur.
    - Public TLD (`.com`/`.net`/`.io`...) → Let's Encrypt
    - Dev TLD (`.test`/`.local`) → Lokal CA + wildcard cert auto-gen
 7. **Random 16 Char Admin Şifre** — 4 büyük + 4 küçük + 4 rakam + 4 özel karakter garantili
+8. **DDoS Kalkanı** — nftables L3/L4 + nginx micro-cache + saldırı tespit/alarm katmanları hazır kurulur
+9. **Hata Bildirimi** — panel header'ındaki 🐞 butonuyla ekran görüntülü destek bildirimi (merkezi destek sistemine iletilir)
 
 ### Kurulum Çıktısı (örnek)
 
@@ -173,7 +193,7 @@ Mail teslimatı (rDNS / FCrDNS) için sunucu sağlayıcınızın (VDS/VPS) kontr
 | **CPU** | 2 core | 4+ core |
 | **RAM** | 4 GB | 8+ GB |
 | **Disk** | 20 GB | 50+ GB SSD |
-| **Portlar** | 80, 443, 14002 açık | + 25/465/587/993 (mail) |
+| **Portlar** | 80, 443, 14002, 15201, 15301 açık | + 25/465/587/993 (mail) |
 
 **Sunucu kuruluyken internet erişimi gerekli** — apt paketleri + Let's Encrypt + Docker image'ları için.
 
