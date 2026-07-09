@@ -22,6 +22,7 @@ Sihirbaz şunları sorar:
 - Panel domain (örn: `vdspanel.com`)
 - Admin e-mail
 - Lisans anahtarı (`XXXX-XXXX-XXXX-XXXX`)
+- Lisans imza secret'i (HMAC — lisansla birlikte verilir; girilmezse lisans doğrulanamaz)
 - vpAdmin panel portu (yönetim paneli, boş = `14002`)
 - vpReseller portu (bayi paneli, boş = `15201`)
 - vpHosting portu (hosting paneli, boş = `15301`)
@@ -37,6 +38,7 @@ sudo bash vdspanel-latest.run \
     --domain vdspanel.com \
     --mail info@vdspanel.com \
     --key XXXX-XXXX-XXXX-XXXX \
+    --secret <hmac-imza-secreti> \
     --ns1 ns1.vdspanel.com \
     --ns2 ns2.vdspanel.com \
     --server-name sunucu.vdspanel.com \
@@ -54,6 +56,7 @@ sudo bash vdspanel-latest.run \
 | `--domain <ad>` | Panel ana domain. Subdomain yoksa **otomatik `vdspanel.<ad>`** eklenir (örn: `vdspanel.com` → `vdspanel.vdspanel.com`) |
 | `--mail <e-mail>` | Admin e-mail (Let's Encrypt + uyarılar) |
 | `--key XXXX-...` | Lisans anahtarı — `lisans.vdspanel.com`'a **domain-bind** doğrulama |
+| `--secret <hex>` | Lisans imza secret'i (HMAC) — lisansla birlikte verilir, verify yanıtının imzasını doğrular (alias: `--signing-secret`) |
 | `--mode=full` | K3s + CNPG + monitoring + tüm runtime'lar (22 component) |
 | `--mode=hosting` | cPanel/Plesk muadili (PHP + MySQL + Mail + DNS) |
 | `--mode=custom` | Bileşen başına seçim |
