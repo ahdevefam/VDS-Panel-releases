@@ -22,6 +22,7 @@ Sihirbaz şunları sorar:
 - Panel domain (örn: `vdspanel.com`)
 - Admin e-mail
 - Lisans anahtarı (`XXXX-XXXX-XXXX-XXXX`)
+- vpAdmin panel portu (yönetim paneli, boş = `14002`)
 - vpReseller portu (bayi paneli, boş = `15201`)
 - vpHosting portu (hosting paneli, boş = `15301`)
 - Ad sunucusu 1/2 (boş = `ns1.<domain>` / `ns2.<domain>` — BIND9 glue kayıtları)
@@ -58,13 +59,16 @@ sudo bash vdspanel-latest.run \
 | `--mode=custom` | Bileşen başına seçim |
 | `--clean` | Mevcut kurulumu sıfırla (18 kategori temizlenir) |
 | `--update` | Sadece binary + frontend yenile (DB + tenant'lar korunur) |
+| `--panel-port <port>` | vpAdmin (yönetim paneli) portu — boş = `14002` |
+| `--reseller-port <port>` | vpReseller portu — boş = `15201` |
+| `--hosting-port <port>` | vpHosting portu — boş = `15301` |
 | `--ns1 <fqdn>` | Ad sunucusu 1 (boş = `ns1.<domain>`) — BIND9 zone + glue kaydı |
 | `--ns2 <fqdn>` | Ad sunucusu 2 (boş = `ns2.<domain>`) |
 | `--server-name <fqdn>` | Sunucu FQDN / PTR hedefi (boş = `sunucu.<domain>`) — mail rDNS |
 | `--yes` | Onay sorularını atla |
 | `--help` | Yardım |
 
-**Env değişkenleri (opsiyonel):** `RESELLER_PUBLIC_PORT=15201` / `HOSTING_PUBLIC_PORT=15301` — vpReseller/vpHosting panel portlarını değiştirmek için (`sudo RESELLER_PUBLIC_PORT=16201 bash vdspanel-latest.run ...`).
+**Env değişkenleri (opsiyonel):** `PANEL_PORT=14002` / `RESELLER_PUBLIC_PORT=15201` / `HOSTING_PUBLIC_PORT=15301` — vpReseller/vpHosting panel portlarını değiştirmek için (`sudo RESELLER_PUBLIC_PORT=16201 bash vdspanel-latest.run ...`).
 
 Tüm flag'ler opsiyonel — eksik olanlar interaktif sorulur.
 
