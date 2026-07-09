@@ -36,6 +36,9 @@ sudo bash vdspanel-latest.run \
     --domain vdspanel.com \
     --mail info@vdspanel.com \
     --key XXXX-XXXX-XXXX-XXXX \
+    --ns1 ns1.vdspanel.com \
+    --ns2 ns2.vdspanel.com \
+    --server-name sunucu.vdspanel.com \
     --mode=full \
     --clean \
     --yes
