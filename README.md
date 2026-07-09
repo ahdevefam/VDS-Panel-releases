@@ -57,9 +57,9 @@ sudo bash vdspanel-latest.run \
 | `--mail <e-mail>` | Admin e-mail (Let's Encrypt + uyarılar) |
 | `--key XXXX-...` | Lisans anahtarı — `lisans.vdspanel.com`'a **domain-bind** doğrulama |
 | `--secret <hex>` | Lisans imza secret'i (HMAC) — lisansla birlikte verilir, verify yanıtının imzasını doğrular (alias: `--signing-secret`) |
-| `--mode=full` | K3s + CNPG + monitoring + tüm runtime'lar (22 component) |
-| `--mode=hosting` | cPanel/Plesk muadili (PHP + MySQL + Mail + DNS) |
-| `--mode=custom` | Bileşen başına seçim |
+| `--mode=hosting` | Web hosting modu (detay aşağıda) |
+| `--mode=full` | Sunucu yöneticisi modu (detay aşağıda) |
+| `--mode=custom` | Bileşen başına seçim (detay aşağıda) |
 | `--clean` | Mevcut kurulumu sıfırla (18 kategori temizlenir) |
 | `--update` | Sadece binary + frontend yenile (DB + tenant'lar korunur) |
 | `--panel-port <port>` | vpAdmin (yönetim paneli) portu — boş = `14002` |
@@ -74,6 +74,16 @@ sudo bash vdspanel-latest.run \
 **Env değişkenleri (opsiyonel):** `PANEL_PORT=14002` / `RESELLER_PUBLIC_PORT=15201` / `HOSTING_PUBLIC_PORT=15301` — vpReseller/vpHosting panel portlarını değiştirmek için (`sudo RESELLER_PUBLIC_PORT=16201 bash vdspanel-latest.run ...`).
 
 Tüm flag'ler opsiyonel — eksik olanlar interaktif sorulur.
+
+### Kurulum Modları
+
+> Her modda **çekirdek** kurulur: PostgreSQL · nginx · Let's Encrypt (certbot) · fail2ban · BIND9 DNS · Mail stack (Postfix/Dovecot/Rspamd) · güvenlik tarayıcı.
+
+| Mod | Ek bileşenler | Kime göre |
+|---|---|---|
+| **`hosting`** (önerilen) | PHP + Python + MariaDB (MySQL) | cPanel/Plesk muadili paylaşımlı hosting, WordPress/PHP siteleri — K3s/Docker yok, hafif |
+| **`full`** | PHP + Node.js + Java + Python + MariaDB + Docker + K3s + Longhorn + MetalLB + CloudNativePG + MinIO + Prometheus + Nexus + SonarQube | Java/Node/Docker deploy'ları + tam DevOps altyapısı isteyen sunucu yöneticileri |
+| **`custom`** | Çekirdek + Python ile başlar; kalan her bileşen tek tek seçilir (`COMPONENTS="php mariadb docker"` env'i ile scriptli seçim de mümkün) | İhtiyaca özel kurulum |
 
 ---
 
